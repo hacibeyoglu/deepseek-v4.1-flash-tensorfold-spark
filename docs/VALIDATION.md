@@ -1,5 +1,55 @@
 # Validation
 
+## Upstream update (2026-12-03)
+
+Upstream recipe `c2ff5c723979b258dd40dbbc8177d19b2911ee45` (2026-11-27), native
+TensorFold `f212eeabd` plus patches `0001`-`0095`. Runtime fingerprint
+`bd71d035bc889a5e`; assembled content tree
+`bedf397e6ca02cde56868fbd5c35992aa8881e45101e96fd981149382265cfba`.
+
+| Check | Result |
+|---|---|
+| Source identity | All 95 patches match upstream byte for byte and their pinned SHA-256; a full fetch applies the series and reproduces upstream Git tree `3dff1b16acee47e48410089373acb5ae9c7ee9b5` and the locked content hash |
+| Orchestration | Shell syntax checks, 110 unit tests and isolated baseline dry-run passed; the listener test requires local sockets outside the development sandbox |
+| Recipe plans/settings | All four isolated plans passed; all engine environment keys match the updated upstream settings manifest, excluding the two launcher-only controls |
+| Profiles and generators | Model, precision, capacities, compute defaults and recipe bytes unchanged; retained asset-generator inputs match the previous pin |
+| ARM64 host suite | Combined `test test-golden test-dsv41-device-host test-runner-host test-runner-frontend-host`: 648/650 steps succeeded, 5,215 tests passed, 61 skipped, one failed; device-host target: 279 passed, one failed |
+| Runtime image | ARM64/SM121 build, runner frontend self-test and runtime library proof passed; both Sparks have image `44fba2b06757ab1ff93d8d19e3fa3930f28c8651d7e4af54a19a4866b7b260b1`, runtime `bd71d035bc889a5e` |
+| Prepared assets | Fresh native enumeration: 599,514 programs, 143 variants; head coverage passed, worker verified copied asset hashes, both ranks passed Engram header/size/sampled-row checks; asset key `42320877083b08f8` |
+| Live TP=2 | Both running ranks matched the exact image, runtime, asset/config labels, effective environment and command; both RoCE rails registered; correct API model and `391` generation canary passed |
+| Functional API checks | Strict JSON schema returned `{"answer":391}`; required `add` call returned `a=17,b=23`; native PNG image returned `Red`; thinking returned reasoning plus the answer `391` |
+| Token consistency | Three greedy prompts: drafted, `draft:false` and repeated drafted replies matched token for token; fresh concurrent groups of 2 and 4 matched their subsequent solo runs |
+| Concurrent prompts | C2: 2,335/4,639 input tokens; C4: 2,335/4,639/9,271/4,639 input tokens; 128 output-token limit, temperature 0, seed 0, thinking off |
+| Final state | Both new containers stopped cleanly with exit 0, restart policy `no`, zero restarts and no OOM; site configuration unchanged; use `./stack start` on spark01 for the next launch |
+
+The sole host failure is upstream's stale `env_validate_test` count assertion: it expects
+`{53, 21, 16, 3, 2}` (95 DeepSeek settings), but patch `0093` adds the real-valued
+`TF_DSV41_PF_WS_RETAIN_FLOOR_GIB`, making the correct counts `{53, 21, 17, 3, 2}` (96 settings).
+The production table includes the new setting; the test's fixed count was not updated upstream.
+No test was skipped or rewritten to hide the failure, and the engine tree remains upstream's exact
+tree. This suite is therefore not fully green. An earlier attempt was interrupted by an interactive
+spark01 reboot; the reported completed result is `runtime-host-retry.log`, using the saved builder
+and CPU test caches after reboot.
+
+This first boot built new compatible native weight images from the cached checkpoint. The engine
+reported 509.8 seconds to serving; the launcher took 516 seconds including preflight/readiness and
+the generation canary. This is a conversion startup, not a measured cached restart or a comparison
+with the previous engine. Running versions were TensorFold 1.2.5, NVIDIA driver 580.196.07, CUDA
+driver API 13.0 and NCCL 2.32.7, with the pinned cuBLAS/cuBLASLt 13.6.0.2. The engine reported
+default sampling temperature 1.0/top-p 1.0 and thinking on at effort high; functional consistency
+checks explicitly used greedy sampling. The one reasoning check used effort low and a 512-token cap.
+
+Concurrent requests ran before their matching solo repeats, so the latter could resume session caches.
+These are functional/cache/consistency checks, not comparable throughput benchmarks. Maximum context,
+sustained concurrency, NVMe restoration and the opt-in compute recipe remain unqualified by this run.
+The existing checkpoint, EXL3 and KV precision, four slots, 1M context setting and split 2.1M pool
+were preserved.
+
+Evidence is under ignored `.stack/review/upstream-20261203/` in the development checkout and
+on spark01: `fetch.log`, `runtime-host-retry.log`, `build.log`, `prepare.log`, `start.log`,
+`live-qualification.json`, `verify.json`, `ranks.log`, `stop.log` and `result.json`. Historical
+measurements do not establish a performance improvement for this runtime.
+
 ## Engine migration (2026-11-19)
 
 Native engine `f212eeabd` plus all 91 patches in [patches/engine](../patches/engine), upstream recipe

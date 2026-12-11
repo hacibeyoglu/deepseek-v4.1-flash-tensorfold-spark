@@ -256,7 +256,7 @@ class Cluster:
         self.asset_image = self.sync_image(self.lock["asset_image"], target)
         # The head plans, compiles and checks shared assets once. Only packed Engram
         # tables and the final rank receipt are local to each node.
-        print("Preparing shared assets on the head (multicore AOT planner)...", flush=True)
+        print("Preparing shared assets on the head...", flush=True)
         first = self.remotes[0].call("prepare", **self.request(0))
         self.copy_dir(f".stack/assets/{self.plan['asset_key']}", exclude=("prepared.json",))
         print("Checking copied assets and preparing rank 1 Engram tables...", flush=True)

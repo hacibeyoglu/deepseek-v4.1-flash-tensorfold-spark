@@ -1,23 +1,48 @@
 # Source provenance
 
-Current source layout, reviewed 2026-11-19.
+Current source layout, reviewed 2026-12-03.
 
 Native serving builds upstream
 [`ashhart/TensorFold@f212eeabd`](https://github.com/ashhart/TensorFold/commit/f212eeabde0fc2ac3234ca947a69cc7714abaca2)
-and applies the reviewed series in [patches/engine](../patches/engine), `0001`-`0091`, exactly as
+and applies the reviewed series in [patches/engine](../patches/engine), `0001`-`0095`, exactly as
 upstream's recipe does: a Git checkout at the pin, `git am` with a fixed committer, then checks. Each
 patch's SHA-256 must match the lock; the resulting Git tree must equal
-`d73f715ca9892d6f8801f33d2164780390490746` (upstream's `config/tensorfold.tree`); and the assembled
-content must match the lock's `tree`. The series reproduces upstream production engine `6c4eeccda`
-(the G19 line) except for 24 comment lines naming internal machines, tools and people.
+`3dff1b16acee47e48410089373acb5ae9c7ee9b5` (upstream's `config/tensorfold.tree`); and the assembled
+content must match the lock's `tree`. Patches `0001`-`0072` reproduce upstream production engine
+`6c4eeccda` (the G19 line) except for 24 comment lines naming internal machines, tools and people;
+the later patches carry the changes described below.
 
-The recipe repository at [`24a84eb`](https://github.com/jayleaton/deepseek-v41-tensorfold-spark/commit/24a84eb)
+The recipe repository at [`c2ff5c7`](https://github.com/jayleaton/deepseek-v41-tensorfold-spark/commit/c2ff5c723979b258dd40dbbc8177d19b2911ee45)
 supplies asset-generator references only; its `engine/`, `scripts/pack_engram.py` and
-`config/pfdense-table.json` are unchanged at upstream `13db91e`. Its deleted Python patches come from
+`config/pfdense-table.json` are unchanged from the previous asset reference `24a84eb`. Its deleted Python patches come from
 the separately pinned, hash-checked `python_patches` entry. The seven older runtime patches below
 remain archived under `legacy_patches`; `patches` (asset-source patches) is empty.
 
-## Engine migration, 2026-11-19
+## Upstream update, 2026-12-03
+
+Adopted all four commits after upstream `13db91e`, through `c2ff5c7` (2026-11-27).
+The native base remains `f212eeabd`; exact upstream provenance is recorded in the lock's
+`engine.patches_source`, and all 95 patches are individually SHA-256 checked.
+
+- `0092`: tune the opt-in GB10 `GM_V3` defaults and skip completion-queue polling when RoCE
+  has no work in flight. Existing recipes retain `GM_V2=1`; no new kernel toggle is forced on.
+- `0093`: retain the 4K prefill workspace only when every rank has enough available memory
+  (default retain floor 6.5 GiB), reclaim it under graph/admission pressure, and bound short replay
+  tails by the configured prefill rows. The shipped Jay profile retains its existing 4K row setting.
+- `0094`: remove register spills from GB10 expert decode, fuse expert rotations/stores and extend
+  router prefetching to verification windows of up to eight rows.
+- `0095`: route eligible head, Engram and DSpark projections through `dense3`, and fuse the
+  R1 draft pass. Direct BF16 exchanges replace the existing FP32-to-BF16 exchange path; checkpoint,
+  activation and KV precision settings are unchanged. Upstream reports exact-token checks; local
+  qualification and its limits are recorded in [validation](VALIDATION.md).
+
+The upstream diff changes no model profile, runner release, base engine revision or retained asset
+generator. Site configuration, capacities and compute opt-in behavior remain as before. The new
+runtime fingerprint requires a rebuild and matching AOT preparation; existing prepared weights
+remain eligible for native compatibility checks. Historical upstream speed measurements are not
+measurements of this deployment.
+
+## Engine migration, 2026-11-19 (historical)
 
 Migrated the native engine from the jayleaton candidate branch (`12257eb51fd` plus `0090`/`0091`)
 to upstream TensorFold `f212eeabd` plus the 91-patch series published with upstream recipe `13db91e`.
@@ -123,8 +148,8 @@ Serving defaults, source-to-runtime mappings and deliberate differences are in [
 | Component | Source |
 |---|---|
 | Native engine | [ashhart `f212eeabd`](https://github.com/ashhart/TensorFold/commit/f212eeabde0fc2ac3234ca947a69cc7714abaca2) |
-| Engine patches | [upstream `13db91e`](https://github.com/jayleaton/deepseek-v41-tensorfold-spark/commit/13db91e) `patches/0001`-`0091`, SHA-256 and both trees pinned in the lock |
-| Asset-generator reference | [jayleaton `24a84eb`](https://github.com/jayleaton/deepseek-v41-tensorfold-spark/commit/24a84eb) |
+| Engine patches | [upstream `c2ff5c7`](https://github.com/jayleaton/deepseek-v41-tensorfold-spark/commit/c2ff5c723979b258dd40dbbc8177d19b2911ee45) `patches/0001`-`0095`, SHA-256 and both trees pinned in the lock |
+| Asset-generator reference | [jayleaton `c2ff5c7`](https://github.com/jayleaton/deepseek-v41-tensorfold-spark/commit/c2ff5c723979b258dd40dbbc8177d19b2911ee45) |
 | Serving changes | [0rand `305659970ae6`](https://github.com/0rand/deepseek-v41-tensorfold-spark/commit/305659970ae63729b0753b27dea85a7ac4b5a93b), `pr65-flash17-serving` |
 | Common ancestor | `853310dab967480013eda7cef4e79c2fd041629a` |
 | Asset Python reference | [ashhart/TensorFold `c4646171139e`](https://github.com/ashhart/TensorFold/commit/c4646171139ee8a3c38103eaa1699dad226ec12b), plus the base repository's three Python patches |

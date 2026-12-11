@@ -109,17 +109,17 @@ adopted automatically by hard link during preflight, without copying or hashing 
 Completed files and old cache paths are preserved; interrupted `.tmp` files are ignored. A runtime
 update still needs its matching AOT assets, but an unrelated runtime change need not reconvert weights.
 
-Shared assets are prepared on the head only: AOT requirement enumeration and coverage checking use
-**eight CPU workers** for independent decode scans and prefill rows. The head compiles the Triton kernels,
+Shared assets are prepared on the head only: the pinned native engine enumerates and checks AOT
+requirements **serially** across decode, prefill and image shapes. The head compiles the Triton kernels,
 generates RoPE and Engram host lookup tables, then copies those assets over fabric SSH. The worker checks
 the runtime/asset identity and SHA256 of every shared file (including cubins) against the head's receipt;
 it does not repeat AOT enumeration, compilation, or shared table generation. Each rank still packs and
 checks its own Engram files. These small/generated-asset hashes do not hash the model weights.
 
-For serial diagnostics, set `TF_DSV41_AOT_WORKERS` to `"1"` in a custom recipe's `env`; valid values are
-1–32, with 8 as the runtime default. This controls CPU planning only, not inference precision or GPU
-parallelism. Adaptive regime discovery and some replay checks remain serial; speedup depends on CPU
-and workload. After updating runtime patches, use `./stack fetch`, `./stack build`, and `./stack prepare`
+The former `TF_DSV41_AOT_WORKERS` control belongs to the archived export's parallel-planning patch;
+it has no effect on this native engine. Allow tens of minutes for enumeration at a 1M context:
+the plan covers served/fallback rows, both TP ranks, replicated indices, images and replay.
+After updating runtime patches, use `./stack fetch`, `./stack build`, and `./stack prepare`
 with the stack stopped; the changed runtime gets a new asset namespace. Existing runs are not modified.
 
 ## Transfer requirements and disk layout

@@ -75,11 +75,13 @@ The default profile uses four slots, 1,048,576 context per request, a shared 2.1
 FP8 index KV, DSpark, native images and SSD session reuse. These are configured capacities;
 see [validation limits](docs/VALIDATION.md) for tested workloads.
 
-The native engine is upstream TensorFold `f212eeabd` plus the reviewed 91-patch series that reproduces
-the engine upstream serves: the shared compute lane and in-thinking runner, NVMe session restore,
+The native engine is upstream TensorFold `f212eeabd` plus the reviewed 95-patch series from upstream
+recipe `c2ff5c7`: the shared compute lane and in-thinking runner, NVMe session restore,
 session checkpoints and undeclared tool-call passthrough, the Qwen lane fixes (`0073`-`0087`), DSpark
 staging alignment (`0088`), the optional adaptive context window (`0089`), replay-prefill short-prompt
-repetition (`0090`) and the reasoning-only trace close (`0091`). Computation stays **off** in the
+repetition (`0090`), the reasoning-only trace close (`0091`), GB10 kernel and idle RoCE tuning
+(`0092`), memory-aware 4K workspace retention (`0093`), expert decode optimizations (`0094`),
+and dense projection / DSpark draft fusions (`0095`). Computation stays **off** in the
 existing recipes. The optional `flash17-jay-exl3-2.8bpw-compute` recipe adopts upstream's
 experimental in-thinking compute profile. It can execute built-in Python calls and runner cells inside
 the engine; see [compute behavior and limits](docs/COMPUTE.md) before selecting it.

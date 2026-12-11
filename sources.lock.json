@@ -95,14 +95,22 @@
       "patches/engine/0088-dspark-every-statics-staging-region-starts-int64-ali.patch": "9e9195f213f034b95a939afe1b383a1e3368ea02d82d5a89708fdb315ec2d0bc",
       "patches/engine/0089-server-an-adaptive-context-window-shares-a-token-bud.patch": "7f4dae43716a4c93b32be0e21688d6b4ffbf1bdefad66ca324546174e2ce2ad6",
       "patches/engine/0090-dsv41-CED-replay-s-short-decoder-boundaries-write-th.patch": "e606e534a4a6aa8807df156f739959c3a51ec1a2a262c8a75a56e74cb1257d1c",
-      "patches/engine/0091-runner-reasoning_only-drops-armed-and-pending-trace-.patch": "b179dd2c9cc3c34bf411222331f6156deb041d5372b378f1ec08d310e05f05b2"
+      "patches/engine/0091-runner-reasoning_only-drops-armed-and-pending-trace-.patch": "b179dd2c9cc3c34bf411222331f6156deb041d5372b378f1ec08d310e05f05b2",
+      "patches/engine/0092-sm121-tune-EXL3-v3-x3gm-defaults-and-skip-idle-RoCE-.patch": "41673f7d7f60c6cadd7683c6e07f674c85ed654f7467c89920755fff18cfb9b1",
+      "patches/engine/0093-dsv41-retain-4K-prefill-workspace-above-retain-floor.patch": "788cdd11343bc264d0afad61c979258c32b386a8b3d5fa0cfbd20e44272b53b4",
+      "patches/engine/0094-dsv41-zero-spill-sm_121-x3ld-decode-fused-expert-rot.patch": "3757d2133883e881946c807baeb46645b7402bb10e306c2fb4164c2b625e22e4",
+      "patches/engine/0095-dsv41-route-head-engram-dspark-onto-dense3-and-fuse-.patch": "6d2e68998d4a0501d61586d54c1e36436a5db6c87f670a824e7eef5c36858236"
     },
-    "tree": "da6e4b47975662c46ddae1bf1deba243f1d5032029332bcfb57ab0ecda38bc16",
-    "git_tree": "d73f715ca9892d6f8801f33d2164780390490746"
+    "tree": "bedf397e6ca02cde56868fbd5c35992aa8881e45101e96fd981149382265cfba",
+    "git_tree": "3dff1b16acee47e48410089373acb5ae9c7ee9b5",
+    "patches_source": {
+      "url": "https://github.com/jayleaton/deepseek-v41-tensorfold-spark.git",
+      "commit": "c2ff5c723979b258dd40dbbc8177d19b2911ee45"
+    }
   },
   "upstream": {
     "url": "https://github.com/jayleaton/deepseek-v41-tensorfold-spark.git",
-    "commit": "24a84eb2cc81e297b827ba71126dafd5d755c561",
+    "commit": "c2ff5c723979b258dd40dbbc8177d19b2911ee45",
     "role": "asset-generator reference: engine/zig tools, scripts/pack_engram.py and config/pfdense-table.json"
   },
   "python_reference": {
